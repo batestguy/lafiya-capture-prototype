@@ -1,0 +1,338 @@
+/* Lafiya capture app - styles.
+   No framework, no CDN. Colours checked for WCAG AA contrast against their own
+   background; focus is a visible outline, never colour alone.
+   Sizes are set for a cheap phone in daylight: 17px base text and 48px minimum
+   for every control. Text size comes from the root, so one number moves all of
+   it together. */
+
+:root {
+  /* One palette, read off lafiyanegeria.org's own stylesheet (2026-11-27):
+     the three stops of its announcement bar and the warm page tint behind it.
+     Ratios below are computed by `node tests/contrast.mjs`, not estimated. */
+  --ink: #272727;            /* 14.94:1 on white; 14.10:1 on --page */
+  --muted: #7b606c;          /* 5.63:1 on white; 5.31:1 on --page */
+  --primary: #9c0348;        /* 8.33:1 on white; white text on it is 8.33:1 */
+  --primary-dark: #360119;   /* 17.87:1 on white */
+  --line: #9a7f86;           /* 3.65:1 on white, 3.44:1 on --page: a border, not text */
+  --surface: #ffffff;
+  --page: #fff7f0;
+  --band-start: #360119;     /* the announcement bar, left to right */
+  --band-mid: #9c0348;
+  --band-end: #115659;
+  --pending-bg: #fff4d6;
+  --pending-ink: #5c4400;    /* 8.40:1 on --pending-bg */
+  --synced-bg: #115659;
+  --synced-ink: #ffffff;     /* 8.40:1 on --synced-bg */
+  --failed-bg: #fde8e8;
+  --failed-ink: #7f1d1d;     /* 8.53:1 on --failed-bg; 10.02:1 on --surface */
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* The base for every rem below. 17px, not 16px: the volunteer reads this
+     standing up, often in daylight. */
+  font-size: 17px;
+}
+
+body {
+  margin: 0;
+  padding: 0 0 2rem;
+  background: var(--page);
+  color: var(--ink);
+  font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+h1,
+h2 {
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+p {
+  margin: 0 0 0.75rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--surface);
+  color: var(--primary);
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+  top: 0.5rem;
+}
+
+main,
+.app-footer {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* The thin version of their announcement bar: one band behind the page title,
+   plum to magenta to teal. White text measures 17.87:1 at the plum end and
+   8.40:1 at the teal end, so the title stays legible across the whole band.
+   The label is not their logo and nothing here claims their endorsement. */
+.app-header {
+  background: linear-gradient(90deg, var(--band-start), var(--band-mid), var(--band-end));
+  color: #ffffff;
+  padding: 1rem;
+}
+
+.app-header-inner {
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.lede {
+  color: #ffffff;
+}
+
+/* The bar carries the network message. It sits in the normal flow and takes no
+   space at all when it has nothing to say, so an empty live region never leaves
+   a stray box on the screen. */
+.banner {
+  border-left: 4px solid transparent;
+  border-radius: var(--radius);
+  padding: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.banner:not(:empty) {
+  padding: 0.5rem 0.75rem;
+  border-left-color: var(--line);
+  background: var(--surface);
+}
+
+.banner.is-offline {
+  border-left-color: var(--pending-ink);
+  background: var(--pending-bg);
+  color: var(--pending-ink);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.field {
+  margin: 0 0 1rem;
+  border: 0;
+  padding: 0;
+}
+
+label,
+legend {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+select,
+textarea,
+input[type="text"] {
+  width: 100%;
+  padding: 0.5rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #846a70;
+  border-radius: 8px;
+  /* 48px, in pixels: the number the brief asks for, not a rounded rem. */
+  min-height: 48px;
+}
+
+textarea {
+  min-height: 4.5rem;
+  resize: vertical;
+}
+
+.help {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin: 0.25rem 0 0;
+}
+
+.radio-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+/* The label is the touch target, so it is at least 48px tall even though the
+   circle it belongs to is smaller. */
+.radio-row label {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 400;
+  margin: 0;
+  min-height: 48px;
+}
+
+.radio-row input[type="radio"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+/* One visible focus treatment for every interactive control. The 2px offset
+   is what keeps it visible on the filled button: the ring lands on the panel
+   behind it, not on the magenta fill. */
+a:focus-visible,
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--primary-dark);
+  outline-offset: 2px;
+}
+
+/* Buttons are in the normal flow on purpose: a bar that follows the screen can
+   cover the last field on a short display. */
+.button {
+  display: inline-block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--primary-dark);
+  background: var(--surface);
+  border: 2px solid var(--primary);
+  border-radius: 8px;
+  min-height: 48px;
+  cursor: pointer;
+}
+
+/* The one thing to press on this screen: full width, taller than everything
+   else, and the only filled button. */
+.button-primary {
+  color: #ffffff;
+  background: var(--primary);
+  min-height: 56px;
+  font-size: 1.0625rem;
+}
+
+.button:hover {
+  background: var(--page);
+  border-color: var(--primary-dark);
+}
+
+.button-primary:hover {
+  background: var(--primary-dark);
+}
+
+.message {
+  min-height: 1.5rem;
+  color: var(--muted);
+}
+
+.message.is-error {
+  color: var(--failed-ink);
+  font-weight: 600;
+}
+
+.counts {
+  color: var(--muted);
+}
+
+.session-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.session-list li {
+  border-top: 1px solid var(--line);
+  padding: 0.625rem 0;
+}
+
+.session-list .when {
+  display: block;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* State: sentence case, normal weight, a coloured dot AND the words. The dot
+   is decoration for a sighted reader; the words are the statement. */
+.status {
+  display: inline-block;
+  padding: 0.125rem 0.5rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.05rem;
+}
+
+/* The second line, only when there have been attempts. */
+.status-tries {
+  display: block;
+}
+
+.status-pending {
+  background: var(--pending-bg);
+  color: var(--pending-ink);
+}
+
+.status-synced {
+  background: var(--synced-bg);
+  color: var(--synced-ink);
+}
+
+.status-failed {
+  background: var(--failed-bg);
+  color: var(--failed-ink);
+}
+
+.app-footer {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding-top: 0.5rem;
+}
+
+.app-footer .independence {
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

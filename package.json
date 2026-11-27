@@ -1,0 +1,22 @@
+{
+  "name": "lafiya-pwa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lafiya capture app (PWA) - offline-first phone capture of community health sessions. Static files, no build step.",
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "test:offline": "node tests/offline.mjs",
+    "test:a11y": "node tests/axe.mjs",
+    "test:release": "node tests/pwa-version.mjs",
+    "test:wording": "node tests/wording.mjs",
+    "test:contrast": "node tests/contrast.mjs",
+    "test": "node tests/pwa-version.mjs && node tests/contrast.mjs && node tests/offline.mjs && node tests/wording.mjs && node tests/axe.mjs"
+  },
+  "devDependencies": {
+    "axe-core": "^4.10.2",
+    "lighthouse": "^11.7.1",
+    "playwright-core": "^1.49.1"
+  }
+}

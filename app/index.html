@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- PWA: the capture tool. Offline-first, installable. Not the Streamlit viewer. -->
+    <title>Lafiya - session capture</title>
+    <meta
+      name="description"
+      content="Capture community health sessions on this phone. Works without a network; sends when the network comes back."
+    />
+    <meta name="theme-color" content="#9C0348" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#capture-form">Skip to the capture form</a>
+
+    <header class="app-header">
+      <div class="app-header-inner">
+        <h1>Lafiya session capture</h1>
+        <p class="lede">
+          Five fields, saved on this phone first. Nothing is lost if the signal drops.
+        </p>
+        <p id="connection-banner" class="banner" role="status" aria-live="polite">
+          Checking the connection&hellip;
+        </p>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" aria-labelledby="capture-heading">
+        <h2 id="capture-heading">New session</h2>
+
+        <form id="capture-form" novalidate>
+          <div class="field">
+            <label for="client_age_group">Age group</label>
+            <select id="client_age_group" name="client_age_group" required>
+              <option value="">Select an age group</option>
+              <option value="15-19">15 to 19</option>
+              <option value="20-24">20 to 24</option>
+              <option value="25-29">25 to 29</option>
+              <option value="30-34">30 to 34</option>
+              <option value="35-49">35 to 49</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="method_discussed">Method discussed</label>
+            <select id="method_discussed" name="method_discussed" required>
+              <option value="">Select a method</option>
+              <option value="oral-pill">Oral contraceptive pill</option>
+              <option value="injectable">Injectable (DMPA)</option>
+              <option value="implant">Implant</option>
+              <option value="iud">IUD</option>
+              <option value="male-condom">Male condom</option>
+              <option value="emergency-contraception">Emergency contraception</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="concerns_text">Concerns raised (free text)</label>
+            <textarea
+              id="concerns_text"
+              name="concerns_text"
+              rows="3"
+              aria-describedby="concerns-help"
+            ></textarea>
+            <p id="concerns-help" class="help">Leave blank if none were raised.</p>
+          </div>
+
+          <div class="field">
+            <label for="decision">Decision</label>
+            <select id="decision" name="decision" required>
+              <option value="">Select a decision</option>
+              <option value="new-user">New user</option>
+              <option value="continuing">Continuing user</option>
+              <option value="switched">Switched method</option>
+              <option value="stopped">Stopped using</option>
+            </select>
+          </div>
+
+          <fieldset class="field">
+            <legend>Was the method out of stock today?</legend>
+            <div class="radio-row">
+              <input type="radio" id="stockout_yes" name="stockout_indicator" value="yes" required />
+              <label for="stockout_yes">Yes</label>
+              <input type="radio" id="stockout_no" name="stockout_indicator" value="no" required />
+              <label for="stockout_no">No</label>
+            </div>
+          </fieldset>
+
+          <p id="form-message" class="message" role="status" aria-live="polite"></p>
+
+          <button type="submit" class="button button-primary">Save session on this phone</button>
+        </form>
+      </section>
+
+      <section class="panel" aria-labelledby="list-heading">
+        <h2 id="list-heading">Captured sessions</h2>
+        <p id="counts" class="counts">No sessions captured yet.</p>
+
+        <p id="sync-message" class="message" role="status" aria-live="polite"></p>
+
+        <button type="button" id="sync-now" class="button">
+          Send now
+        </button>
+
+        <ul id="session-list" class="session-list"></ul>
+        <p id="empty-list" class="help">Nothing captured on this phone yet.</p>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>
+        Everything stays on this phone. Nothing is deleted after a send. Synthetic data only in
+        demonstrations.
+      </p>
+      <p class="independence">Independent prototype. Not an official Lafiya product.</p>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script src="./db.js"></script>
+    <script src="./sync.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

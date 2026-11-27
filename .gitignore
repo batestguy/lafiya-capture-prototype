@@ -1,0 +1,10 @@
+# local tooling and test output
+node_modules/
+.test/
+.lighthouseci/
+playwright-report/
+test-results/
+*.log
+
+# agent working files (not published)
+.agent/
