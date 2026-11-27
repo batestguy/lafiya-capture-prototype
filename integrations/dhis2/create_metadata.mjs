@@ -17,10 +17,10 @@
 //   per-session row, never a client-level record.
 //
 // WHERE THE VALUES COME FROM
-//   The age groups, the methods and the stockout yes/no are read from the capture form itself,
-//   app/index.html (lines 42-59 and 86-92), and are declared once in FORM below. Nothing here
-//   invents a contraception option the form does not offer; the check at the top of main() re-reads
-//   index.html and fails if the two have drifted apart.
+//   The age groups, the methods, the decisions and the stockout yes/no are read from the capture
+//   form itself, app/index.html (lines 42-59, 78-81 and 88-91), and are declared once in FORM below.
+//   Nothing here invents a contraception option the form does not offer; the check at the top of
+//   main() re-reads index.html and fails if the two have drifted apart.
 //
 // IDEMPOTENT
 //   Every object is looked up by its `code` first and reused if it exists, so a second run creates
@@ -64,6 +64,14 @@ const FORM = {
     { value: "iud", label: "IUD" },
     { value: "male-condom", label: "Male condom" },
     { value: "emergency-contraception", label: "Emergency contraception" },
+  ],
+  // The fifth field. A decision is a count, not a lookup: one data element per outcome, so the sum of
+  // the four equals the session count, exactly as the sum of the methods does.
+  decisions: [
+    { value: "new-user", label: "New user" },
+    { value: "continuing", label: "Continuing user" },
+    { value: "switched", label: "Switched method" },
+    { value: "stopped", label: "Stopped using" },
   ],
   // The form's method <select> is `required`, so there is no such thing as a session with no
   // method. A "total sessions" element would duplicate the sum of the method elements, so none is
@@ -126,10 +134,13 @@ async function assertFormUnchanged() {
   };
   const ageBlock = block('id="client_age_group"', "</select>");
   const methodBlock = block('id="method_discussed"', "</select>");
+  const decisionBlock = block('id="decision"', "</select>");
   const foundAge = [...ageBlock.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   const foundMethod = [...methodBlock.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
+  const foundDecision = [...decisionBlock.matchAll(/<option value="([^"]+)"/g)].map((m) => m[1]);
   const expectAge = FORM.ageGroups.map((a) => a.value);
   const expectMethod = FORM.methods.map((m) => m.value);
+  const expectDecision = FORM.decisions.map((d) => d.value);
   const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
   if (!same(foundAge, expectAge)) {
     throw new Error(
@@ -143,7 +154,14 @@ async function assertFormUnchanged() {
         `this script has ${JSON.stringify(expectMethod)} — update FORM in this file, do not guess`,
     );
   }
-  log(`form check OK: ${foundAge.length} age groups, ${foundMethod.length} methods, read from app/index.html`);
+  if (!same(foundDecision, expectDecision)) {
+    throw new Error(
+      `the form's decisions changed: app/index.html has ${JSON.stringify(foundDecision)}, ` +
+        `this script has ${JSON.stringify(expectDecision)} — update FORM in this file, do not guess`,
+    );
+  }
+  log(`form check OK: ${foundAge.length} age groups, ${foundMethod.length} methods, ` +
+    `${foundDecision.length} decisions, read from app/index.html`);
 }
 
 // --------------------------------------------------------------------------- stack and server wait
@@ -225,6 +243,41 @@ async function ensure({ collection, endpoint, code, payload, what }) {
   }
   log(`created  ${what} ${after.id}  (${code})`);
   return { id: after.id, name: after.name, code, created: true };
+}
+
+// A data set that already exists is reused by `ensure` and therefore does NOT pick up elements added
+// to this script later (the decision elements were added after the first run). Read the set and, if
+// any element is missing, update the set with the full list rather than failing the read-back check.
+async function ensureDataSetElements(dataSetId, elements) {
+  const r = await must(
+    "GET",
+    `/api/dataSets/${dataSetId}.json?fields=id,name,shortName,code,periodType,publicAccess,` +
+      `categoryCombo[id],organisationUnits[id],dataSetElements[dataElement[id,code]]`,
+    undefined,
+    "read the data set before checking its elements",
+  );
+  const have = new Set((r.body.dataSetElements || []).map((d) => d.dataElement.code));
+  const missing = elements.filter((e) => !have.has(e.code));
+  if (missing.length === 0) return;
+  log(`data set ${dataSetId} is missing ${missing.length} element(s): ` +
+    `${missing.map((e) => e.code).join(", ")} — updating the set`);
+  await must(
+    "PUT",
+    `/api/dataSets/${dataSetId}`,
+    {
+      id: dataSetId,
+      name: r.body.name,
+      shortName: r.body.shortName,
+      code: r.body.code,
+      periodType: r.body.periodType,
+      categoryCombo: { id: r.body.categoryCombo.id },
+      organisationUnits: (r.body.organisationUnits || []).map((o) => ({ id: o.id })),
+      publicAccess: r.body.publicAccess || "rwrw----",
+      dataSetElements: elements.map((e) => ({ dataElement: { id: e.id } })),
+    },
+    "add the missing elements to the data set",
+  );
+  log(`data set ${dataSetId} updated`);
 }
 
 // ------------------------------------------------------------------------------- the data elements
@@ -402,6 +455,22 @@ async function main() {
     kind: "stockout",
   });
 
+  // ---- 3b. one data element per decision outcome (the fifth capture field)
+  for (const decision of FORM.decisions) {
+    const de = await ensureDataElement({
+      code: codeFor(`FP_DECISION_${decision.value}`),
+      name: `Sessions with decision ${decision.label.toLowerCase()}`,
+      shortName: `decision ${decision.value}`,
+      categoryComboId: combo.id,
+    });
+    created.dataElements.push({
+      ...de,
+      formValue: decision.value,
+      formLabel: `Decision: ${decision.label}`,
+      kind: "decision",
+    });
+  }
+
   // ---- 4. one monthly data set, one facility, carrying those elements
   // The age band travels on each value's categoryOptionCombo (the element's own combos), so the data
   // set keeps DHIS2's default category combo. That is exactly the payload shape the spec fixes:
@@ -432,6 +501,9 @@ async function main() {
   });
   created.dataSet = dataSet;
 
+  // Elements added to this script after the set was first created are not in it yet.
+  await ensureDataSetElements(dataSet.id, created.dataElements);
+
   // Check the data-entry access rather than trusting the create response, and repair it if this set
   // already existed from an earlier run.
   await ensureDataWriteAccess("dataSets", "dataSet", dataSet.id, "data set");
@@ -455,7 +527,7 @@ async function main() {
   log(`data set ${dataSet.id} holds ${inSet.length} elements, ${setRead.body.periodType}, ` +
     `org units ${(setRead.body.organisationUnits || []).map((o) => `${o.name} (${o.id}, L${o.level})`).join(", ")}`);
 
-  // ---- 5. one synthetic month, three methods × two age groups, plus one stockout count
+  // ---- 5. one synthetic month: three methods × two age groups, one stockout count, two decisions
   const period = lastCompleteMonth();
   const cocId = (formValue) => {
     const opt = ageOptions.find((o) => o.formValue === formValue);
@@ -470,13 +542,17 @@ async function main() {
   };
 
   const synthetic = [
-    { method: "oral-pill", age: "15-19", value: 4 },
-    { method: "oral-pill", age: "20-24", value: 6 },
-    { method: "injectable", age: "15-19", value: 3 },
-    { method: "injectable", age: "20-24", value: 5 },
-    { method: "implant", age: "15-19", value: 1 },
-    { method: "implant", age: "20-24", value: 2 },
-    { method: "stockout_indicator", age: "20-24", value: 3 },
+    { field: "oral-pill", age: "15-19", value: 4 },
+    { field: "oral-pill", age: "20-24", value: 6 },
+    { field: "injectable", age: "15-19", value: 3 },
+    { field: "injectable", age: "20-24", value: 5 },
+    { field: "implant", age: "15-19", value: 1 },
+    { field: "implant", age: "20-24", value: 2 },
+    { field: "stockout_indicator", age: "20-24", value: 3 },
+    { field: "new-user", age: "15-19", value: 5 },
+    { field: "new-user", age: "20-24", value: 7 },
+    { field: "continuing", age: "15-19", value: 3 },
+    { field: "continuing", age: "20-24", value: 6 },
   ];
 
   const payload = {
@@ -485,7 +561,7 @@ async function main() {
     period,
     orgUnit: ORG_UNIT.id,
     dataValues: synthetic.map((r) => ({
-      dataElement: deId(r.method),
+      dataElement: deId(r.field),
       categoryOptionCombo: cocId(r.age),
       value: String(r.value),
     })),
@@ -549,7 +625,13 @@ async function main() {
       "metadata, NOT production, and it holds synthetic counts only — never a per-session row.",
     generatedAt: new Date().toISOString(),
     server,
-    form: { source: FORM.source, ageGroups: FORM.ageGroups, methods: FORM.methods, unassignedSessionsElement: false },
+    form: {
+      source: FORM.source,
+      ageGroups: FORM.ageGroups,
+      methods: FORM.methods,
+      decisions: FORM.decisions,
+      unassignedSessionsElement: false,
+    },
     organisationUnit: ORG_UNIT,
     objects: {
       category: created.category,

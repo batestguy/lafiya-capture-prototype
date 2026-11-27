@@ -89,6 +89,43 @@ set) or `E7613` (category option combo not accessible for writing data) even tho
 created those objects. The script shares what it creates as `rwrw----`, which is how the demo database's
 own objects are shared.
 
+## The aggregate push
+
+```bash
+node integrations/dhis2/push.mjs --file integrations/dhis2/sessions_sample.json
+node integrations/dhis2/push.mjs --generate --seed 20261127     # rebuild the sample file
+```
+
+Reads a file of synthetic captured sessions, aggregates them by age group × method and by age group ×
+decision, adds the stockout count, POSTs one `dataValueSets` payload per batch with
+`importStrategy=CREATE_AND_UPDATE`, reads the month back from the server, and appends one line per POST
+to `logs/dhis2_push.log`. It exits non-zero unless the totals it counted from the file equal the totals
+the server holds.
+
+- **Every batch sends the month-to-date total, not that batch's own count.** DHIS2 aggregate cells are
+  replaced, not added: pushing "10 new sessions" for batch 2 would erase batch 1. The log records
+  `cumulativeSessions` so the rule is visible per line.
+- **The 30 batches are 30 pushes into one month**, not 30 months, because the data set is Monthly. The
+  spec's "community × method × week" cannot be held by a Monthly set; the difference is recorded in
+  `.agent/T16-report.md`.
+- **`concerns_text` is not pushed.** Free text has no aggregate destination in DHIS2; it stays in the
+  sample file and is counted nowhere.
+- **The log is committed.** `logs/dhis2_push.log` is the lasting record of the public test day because
+  the demo server may be wiped nightly, so `.gitignore` carries an exception for it. One line holds the
+  timestamp, run id, batch label, payload SHA-256, HTTP status, imported/updated/ignored counts, period,
+  org unit, data set and value count.
+- **The sample file is synthetic and regenerable.** 300 sessions, seed `20261127`, covering all five age
+  groups, all six methods and all four decisions; the same seed produces the same file. It is generated
+  by the same script, so the two cannot drift apart.
+- **Local only.** The script refuses any host that is not `localhost`/`127.0.0.1` unless
+  `--allow-remote` is passed. The public instance is a separate, owner-authorised job.
+
+Measured 2026-11-27 on this machine: the period was cleared first (55 values deleted) so the first run
+would prove a real create — its first batch logged `imported=19 updated=0`, and later batches moved to
+`updated` as the running total replaced earlier cells. A second run of the same file logged
+`imported=0 updated=…` for every batch and created nothing. A separate recount straight from the sessions
+file — 300 sessions, 55 cells totalling 713 — matched the server cell for cell.
+
 ## Measured on this machine
 
 See `.agent/T14-report.md` for the commands and raw output. Numbers recorded on 2026-11-27:

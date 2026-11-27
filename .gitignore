@@ -5,6 +5,8 @@ node_modules/
 playwright-report/
 test-results/
 *.log
+# ...except the DHIS2 push record: the spec requires it committed as the lasting evidence
+!logs/dhis2_push.log
 
 # agent working files (not published)
 .agent/
