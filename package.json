@@ -12,11 +12,14 @@
     "test:release": "node tests/pwa-version.mjs",
     "test:wording": "node tests/wording.mjs",
     "test:contrast": "node tests/contrast.mjs",
-    "test": "node tests/pwa-version.mjs && node tests/contrast.mjs && node tests/offline.mjs && node tests/wording.mjs && node tests/axe.mjs"
+    "test": "node tests/pwa-version.mjs && node tests/contrast.mjs && node tests/offline.mjs && node tests/wording.mjs && node tests/axe.mjs",
+    "deploy": "wrangler deploy",
+    "preview": "wrangler dev"
   },
   "devDependencies": {
     "axe-core": "^4.10.2",
     "lighthouse": "^11.7.1",
-    "playwright-core": "^1.49.1"
+    "playwright-core": "^1.49.1",
+    "wrangler": "^4.168.0"
   }
 }
