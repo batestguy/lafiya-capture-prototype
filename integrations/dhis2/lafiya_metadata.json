@@ -1,0 +1,443 @@
+{
+  "_README": "Lafiya prototype metadata created in the LOCAL rehearsal DHIS2 by integrations/dhis2/create_metadata.mjs, plus the one import that was read back. Every UID here came from a running server. This is a rehearsal artefact: it is NOT the country's metadata, NOT production, and it holds synthetic counts only — never a per-session row.",
+  "generatedAt": "2026-11-27T06:06:46.465Z",
+  "server": {
+    "baseUrl": "http://localhost:8081",
+    "version": "2.39.1.2",
+    "revision": "fae6115",
+    "serverDate": "2026-11-27T06:06:38.642"
+  },
+  "form": {
+    "source": "app/index.html",
+    "ageGroups": [
+      {
+        "value": "15-19",
+        "label": "15 to 19"
+      },
+      {
+        "value": "20-24",
+        "label": "20 to 24"
+      },
+      {
+        "value": "25-29",
+        "label": "25 to 29"
+      },
+      {
+        "value": "30-34",
+        "label": "30 to 34"
+      },
+      {
+        "value": "35-49",
+        "label": "35 to 49"
+      }
+    ],
+    "methods": [
+      {
+        "value": "oral-pill",
+        "label": "Oral contraceptive pill"
+      },
+      {
+        "value": "injectable",
+        "label": "Injectable (DMPA)"
+      },
+      {
+        "value": "implant",
+        "label": "Implant"
+      },
+      {
+        "value": "iud",
+        "label": "IUD"
+      },
+      {
+        "value": "male-condom",
+        "label": "Male condom"
+      },
+      {
+        "value": "emergency-contraception",
+        "label": "Emergency contraception"
+      }
+    ],
+    "unassignedSessionsElement": false
+  },
+  "organisationUnit": {
+    "id": "Rp268JB6Ne4",
+    "name": "Adonkia CHP",
+    "level": 4,
+    "levelName": "Facility"
+  },
+  "objects": {
+    "category": {
+      "id": "eLFK9uFYWVc",
+      "name": "LAFIYA PROTOTYPE — Age group",
+      "code": "LAFIYA_AGE_GROUP",
+      "created": false
+    },
+    "categoryCombo": {
+      "id": "sGdmhFgncK0",
+      "name": "LAFIYA PROTOTYPE — Age group",
+      "code": "LAFIYA_AGE_GROUP",
+      "created": false
+    },
+    "categoryOptionCombos": [
+      {
+        "id": "kBudxSi2Auy",
+        "name": "default",
+        "categoryOptions": []
+      },
+      {
+        "id": "St4cG5D1kr0",
+        "name": "LAFIYA PROTOTYPE — Age 30-34",
+        "categoryOptions": [
+          {
+            "id": "hls6ZDlMB58",
+            "name": "LAFIYA PROTOTYPE — Age 30-34"
+          }
+        ]
+      },
+      {
+        "id": "LZ6w2IoTHQJ",
+        "name": "LAFIYA PROTOTYPE — Age 35-49",
+        "categoryOptions": [
+          {
+            "id": "mO2Lttth1BK",
+            "name": "LAFIYA PROTOTYPE — Age 35-49"
+          }
+        ]
+      },
+      {
+        "id": "LXZjOEdxRdX",
+        "name": "LAFIYA PROTOTYPE — Age 25-29",
+        "categoryOptions": [
+          {
+            "id": "G9QdsYdj8dG",
+            "name": "LAFIYA PROTOTYPE — Age 25-29"
+          }
+        ]
+      },
+      {
+        "id": "eqRXMnXHjxv",
+        "name": "LAFIYA PROTOTYPE — Age 20-24",
+        "categoryOptions": [
+          {
+            "id": "nj6KzstIXSP",
+            "name": "LAFIYA PROTOTYPE — Age 20-24"
+          }
+        ]
+      },
+      {
+        "id": "jhXo0MORKQl",
+        "name": "LAFIYA PROTOTYPE — Age 15-19",
+        "categoryOptions": [
+          {
+            "id": "B7reKMDDak2",
+            "name": "LAFIYA PROTOTYPE — Age 15-19"
+          }
+        ]
+      }
+    ],
+    "categoryOptions": [
+      {
+        "id": "B7reKMDDak2",
+        "name": "LAFIYA PROTOTYPE — Age 15-19",
+        "code": "LAFIYA_AGE_15_19",
+        "formValue": "15-19",
+        "formLabel": "15 to 19"
+      },
+      {
+        "id": "nj6KzstIXSP",
+        "name": "LAFIYA PROTOTYPE — Age 20-24",
+        "code": "LAFIYA_AGE_20_24",
+        "formValue": "20-24",
+        "formLabel": "20 to 24"
+      },
+      {
+        "id": "G9QdsYdj8dG",
+        "name": "LAFIYA PROTOTYPE — Age 25-29",
+        "code": "LAFIYA_AGE_25_29",
+        "formValue": "25-29",
+        "formLabel": "25 to 29"
+      },
+      {
+        "id": "hls6ZDlMB58",
+        "name": "LAFIYA PROTOTYPE — Age 30-34",
+        "code": "LAFIYA_AGE_30_34",
+        "formValue": "30-34",
+        "formLabel": "30 to 34"
+      },
+      {
+        "id": "mO2Lttth1BK",
+        "name": "LAFIYA PROTOTYPE — Age 35-49",
+        "code": "LAFIYA_AGE_35_49",
+        "formValue": "35-49",
+        "formLabel": "35 to 49"
+      },
+      {
+        "id": "xYerKDKCefk",
+        "name": "default",
+        "note": "DHIS2's own default category option, a member of the age category; unused by the form"
+      }
+    ],
+    "dataElements": [
+      {
+        "id": "knaAUmGxVPg",
+        "name": "LAFIYA PROTOTYPE — Oral contraceptive pill sessions",
+        "code": "LAFIYA_FP_ORAL_PILL",
+        "created": false,
+        "formValue": "oral-pill",
+        "formLabel": "Oral contraceptive pill",
+        "kind": "method"
+      },
+      {
+        "id": "XvxaJU7CotY",
+        "name": "LAFIYA PROTOTYPE — Injectable (DMPA) sessions",
+        "code": "LAFIYA_FP_INJECTABLE",
+        "created": false,
+        "formValue": "injectable",
+        "formLabel": "Injectable (DMPA)",
+        "kind": "method"
+      },
+      {
+        "id": "hbngd3pPjTK",
+        "name": "LAFIYA PROTOTYPE — Implant sessions",
+        "code": "LAFIYA_FP_IMPLANT",
+        "created": false,
+        "formValue": "implant",
+        "formLabel": "Implant",
+        "kind": "method"
+      },
+      {
+        "id": "R0lvNl3bQNK",
+        "name": "LAFIYA PROTOTYPE — IUD sessions",
+        "code": "LAFIYA_FP_IUD",
+        "created": false,
+        "formValue": "iud",
+        "formLabel": "IUD",
+        "kind": "method"
+      },
+      {
+        "id": "fUPbQ3qBUh1",
+        "name": "LAFIYA PROTOTYPE — Male condom sessions",
+        "code": "LAFIYA_FP_MALE_CONDOM",
+        "created": false,
+        "formValue": "male-condom",
+        "formLabel": "Male condom",
+        "kind": "method"
+      },
+      {
+        "id": "x0DNqLCOOqB",
+        "name": "LAFIYA PROTOTYPE — Emergency contraception sessions",
+        "code": "LAFIYA_FP_EMERGENCY_CONTRACEPTION",
+        "created": false,
+        "formValue": "emergency-contraception",
+        "formLabel": "Emergency contraception",
+        "kind": "method"
+      },
+      {
+        "id": "rBUKOca1nv2",
+        "name": "LAFIYA PROTOTYPE — Sessions with method out of stock",
+        "code": "LAFIYA_FP_STOCKOUT",
+        "created": false,
+        "formValue": "stockout_indicator",
+        "formLabel": "Was the method out of stock today? yes",
+        "kind": "stockout"
+      }
+    ],
+    "dataSet": {
+      "id": "fXvcypNwbx6",
+      "name": "LAFIYA PROTOTYPE — Monthly family planning sessions",
+      "code": "LAFIYA_FP_MONTHLY",
+      "created": false,
+      "periodType": "Monthly",
+      "orgUnit": "Rp268JB6Ne4"
+    }
+  },
+  "import": {
+    "endpoint": "POST /api/dataValueSets?importStrategy=CREATE_AND_UPDATE",
+    "period": "202610",
+    "orgUnit": "Rp268JB6Ne4",
+    "payload": {
+      "dataSet": "fXvcypNwbx6",
+      "completeDate": "2026-11-27",
+      "period": "202610",
+      "orgUnit": "Rp268JB6Ne4",
+      "dataValues": [
+        {
+          "dataElement": "knaAUmGxVPg",
+          "categoryOptionCombo": "jhXo0MORKQl",
+          "value": "4"
+        },
+        {
+          "dataElement": "knaAUmGxVPg",
+          "categoryOptionCombo": "eqRXMnXHjxv",
+          "value": "6"
+        },
+        {
+          "dataElement": "XvxaJU7CotY",
+          "categoryOptionCombo": "jhXo0MORKQl",
+          "value": "3"
+        },
+        {
+          "dataElement": "XvxaJU7CotY",
+          "categoryOptionCombo": "eqRXMnXHjxv",
+          "value": "5"
+        },
+        {
+          "dataElement": "hbngd3pPjTK",
+          "categoryOptionCombo": "jhXo0MORKQl",
+          "value": "1"
+        },
+        {
+          "dataElement": "hbngd3pPjTK",
+          "categoryOptionCombo": "eqRXMnXHjxv",
+          "value": "2"
+        },
+        {
+          "dataElement": "rBUKOca1nv2",
+          "categoryOptionCombo": "eqRXMnXHjxv",
+          "value": "3"
+        }
+      ]
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "httpStatus": "OK",
+        "httpStatusCode": 200,
+        "status": "OK",
+        "message": "Import was successful.",
+        "response": {
+          "responseType": "ImportSummary",
+          "status": "SUCCESS",
+          "importOptions": {
+            "idSchemes": {},
+            "dryRun": false,
+            "async": false,
+            "importStrategy": "CREATE_AND_UPDATE",
+            "mergeMode": "REPLACE",
+            "reportMode": "FULL",
+            "skipExistingCheck": false,
+            "sharing": false,
+            "skipNotifications": false,
+            "skipAudit": false,
+            "datasetAllowsPeriods": false,
+            "strictPeriods": false,
+            "strictDataElements": false,
+            "strictCategoryOptionCombos": false,
+            "strictAttributeOptionCombos": false,
+            "strictOrganisationUnits": false,
+            "strictDataSetApproval": false,
+            "strictDataSetLocking": false,
+            "strictDataSetInputPeriods": false,
+            "requireCategoryOptionCombo": false,
+            "requireAttributeOptionCombo": false,
+            "skipPatternValidation": false,
+            "ignoreEmptyCollection": false,
+            "force": false,
+            "firstRowIsHeader": true,
+            "skipLastUpdated": false,
+            "mergeDataValues": false,
+            "skipCache": false
+          },
+          "description": "Import process completed successfully",
+          "importCount": {
+            "imported": 0,
+            "updated": 7,
+            "ignored": 0,
+            "deleted": 0
+          },
+          "conflicts": [],
+          "dataSetComplete": "2026-11-27"
+        }
+      }
+    }
+  },
+  "readBack": {
+    "endpoint": "GET /api/dataValueSets.json?dataSet=fXvcypNwbx6&period=202610&orgUnit=Rp268JB6Ne4",
+    "status": 200,
+    "dataValueCount": 7,
+    "dataValues": [
+      {
+        "dataElement": "knaAUmGxVPg",
+        "categoryOptionCombo": "jhXo0MORKQl",
+        "value": "4",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      },
+      {
+        "dataElement": "knaAUmGxVPg",
+        "categoryOptionCombo": "eqRXMnXHjxv",
+        "value": "6",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      },
+      {
+        "dataElement": "XvxaJU7CotY",
+        "categoryOptionCombo": "jhXo0MORKQl",
+        "value": "3",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      },
+      {
+        "dataElement": "XvxaJU7CotY",
+        "categoryOptionCombo": "eqRXMnXHjxv",
+        "value": "5",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      },
+      {
+        "dataElement": "hbngd3pPjTK",
+        "categoryOptionCombo": "jhXo0MORKQl",
+        "value": "1",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      },
+      {
+        "dataElement": "hbngd3pPjTK",
+        "categoryOptionCombo": "eqRXMnXHjxv",
+        "value": "2",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      },
+      {
+        "dataElement": "rBUKOca1nv2",
+        "categoryOptionCombo": "eqRXMnXHjxv",
+        "value": "3",
+        "storedAt": "2026-11-27T06:04:49.000+0000"
+      }
+    ]
+  },
+  "analytics": {
+    "endpoint": "/api/analytics.json?dimension=dx:knaAUmGxVPg;XvxaJU7CotY;hbngd3pPjTK;R0lvNl3bQNK;fUPbQ3qBUh1;x0DNqLCOOqB;rBUKOca1nv2&dimension=pe:202610&dimension=ou:Rp268JB6Ne4",
+    "status": 200,
+    "rowCount": 0,
+    "headers": [
+      {
+        "name": "dx",
+        "column": "Data",
+        "valueType": "TEXT",
+        "type": "java.lang.String",
+        "hidden": false,
+        "meta": true
+      },
+      {
+        "name": "pe",
+        "column": "Period",
+        "valueType": "TEXT",
+        "type": "java.lang.String",
+        "hidden": false,
+        "meta": true
+      },
+      {
+        "name": "ou",
+        "column": "Organisation unit",
+        "valueType": "TEXT",
+        "type": "java.lang.String",
+        "hidden": false,
+        "meta": true
+      },
+      {
+        "name": "value",
+        "column": "Value",
+        "valueType": "NUMBER",
+        "type": "java.lang.Double",
+        "hidden": false,
+        "meta": false
+      }
+    ],
+    "rows": []
+  }
+}

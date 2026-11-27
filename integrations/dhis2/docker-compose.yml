@@ -1,0 +1,55 @@
+# Lafiya — local DHIS2 rehearsal stack.
+#
+# WHAT THIS IS: a throwaway DHIS2 that runs on this machine so the aggregate push
+# (POST /api/dataValueSets) can be rehearsed before the one public test day. It is NOT production,
+# NOT Lafiya's server, and it holds no client-level data. See README.md in this folder.
+#
+# Port: DHIS2 is published on http://localhost:8081. Host 8080 is used by the app's own test server
+# on this machine and is deliberately not touched; inside the network DHIS2 still listens on 8080.
+#
+# Image tags are pinned, and were checked on Docker Hub on 2026-11-27:
+#   dhis2/core:2.39.1            official stable core release
+#   dhis2/postgresql-sl:2.39.1   official Sierra Leone demo database (PostgreSQL 12 + PostGIS,
+#                                preloaded, 3.0 GB, PGDATA=/data)
+# There is no `dhis2/dhis2-demo-db` image on Docker Hub (404 on 2026-11-27). The demo database that
+# DHIS2 publishes is `dhis2/postgresql-sl`, whose only tag is 2.39.1, so the core is pinned to the
+# same version.
+#
+# No volumes: the demo database already lives inside the image, and a rehearsal wants a clean server
+# rather than a persistent one. `down` therefore discards everything, and a fresh `up` starts from the
+# published demo data again. That is the behaviour DHIS2's own demo instances have.
+
+name: lafiya-dhis2
+
+services:
+  db:
+    image: dhis2/postgresql-sl:2.39.1
+    environment:
+      POSTGRES_DB: dhis2
+      POSTGRES_USER: dhis
+      POSTGRES_PASSWORD: dhis
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dhis -d dhis2"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    shm_size: 1gb
+    # Not published on the host: only the core container talks to it.
+    expose:
+      - "5432"
+
+  core:
+    image: dhis2/core:2.39.1
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DHIS2_HOME: /opt/dhis2
+      # context.path stays empty so DHIS2 answers at /api on the root path.
+      CATALINA_OPTS: "-Dcontext.path='' -Xmx2g -Xms512m"
+    volumes:
+      # The core image ships no dhis.conf; it reads its database settings from this file.
+      - ./dhis.conf:/opt/dhis2/dhis.conf:ro
+    ports:
+      - "8081:8080"

@@ -8,3 +8,8 @@ test-results/
 
 # agent working files (not published)
 .agent/
+
+# dhis2 rehearsal working files (raw API responses are regenerable)
+integrations/dhis2/raw/
+.playwright-mcp/
+
