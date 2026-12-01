@@ -410,24 +410,23 @@ async function main() {
   });
   created.categoryCombo = combo;
 
-  // The combination DHIS2 makes for each age band. On 2.39.1 these are generated when the combo is
-  // saved; if any is missing (a reused combo from an older run, say) it is created here explicitly
-  // rather than guessed at.
-  let cocs = await categoryOptionCombosOf(combo.id);
+  // The combination DHIS2 makes for each age band. The set is exactly the five age options, because
+  // 2.43.2 keeps only real members of the category and refuses to create a single COC by hand
+  // (`POST /api/categoryOptionCombos` -> 409 E1129: COCs must be auto-generated or metadata-imported).
+  // This script used to also ask for a COC for DHIS2's own default category option, which 2.39.1
+  // granted and 2.43.2 does not; nothing reads that COC — push.mjs keys values by age band — so the
+  // five age combinations are the correct target. If one is missing, that is a server problem to
+  // report, not something to paper over (verified against play.im.dhis2.org 2.43.2.1 on 1 Dec 2026).
+  const cocs = await categoryOptionCombosOf(combo.id);
   log(`category option combos on ${combo.id}: ${cocs.length} — ${cocs.map((c) => c.name).join(" | ")}`);
-  const wanted = [...ageOptions.map((o) => ({ id: o.id, name: `${NAME_PREFIX}Age ${o.formValue}` })),
-    { id: DHIS2_DEFAULT_CATEGORY_OPTION, name: "default" }];
+  const wanted = ageOptions.map((o) => ({ id: o.id, name: `${NAME_PREFIX}Age ${o.formValue}` }));
   for (const opt of wanted) {
     if (cocFor(cocs, opt)) continue;
-    log(`missing combo for ${opt.name}; creating it explicitly`);
-    await must(
-      "POST",
-      "/api/categoryOptionCombos",
-      { name: opt.name, shortName: opt.name.slice(0, 50), categoryCombo: { id: combo.id },
-        categoryOptions: [{ id: opt.id }] },
-      `create category option combo for ${opt.name}`,
+    throw new Error(
+      `no category option combo for ${opt.name} on ${combo.id}: the server generated ` +
+        `${cocs.length} (${cocs.map((c) => c.name).join(" | ")}). Single-COC creation is forbidden ` +
+        `on 2.43.2 (E1129), so this cannot be repaired from here.`,
     );
-    cocs = await categoryOptionCombosOf(combo.id);
   }
 
   // ---- 2. one data element per method the form offers
@@ -644,7 +643,9 @@ async function main() {
       categoryOptions: ageOptions.map((o) => ({ id: o.id, name: o.name, code: o.code,
         formValue: o.formValue, formLabel: o.formLabel }))
         .concat([{ id: DHIS2_DEFAULT_CATEGORY_OPTION, name: "default",
-          note: "DHIS2's own default category option, a member of the age category; unused by the form" }]),
+          note: "DHIS2's own default category option. Sent as a member of the age category; 2.39.1 kept " +
+            "it, 2.43.2 does not (the category holds the five age options only, verified 1 Dec 2026). " +
+            "Unused by the form and by push.mjs either way." }]),
       dataElements: created.dataElements,
       dataSet: { ...dataSet, periodType: "Monthly", orgUnit: ORG_UNIT.id },
     },
