@@ -76,6 +76,11 @@ separate, owner-authorised job.
 - It writes `lafiya_metadata.json` — every UID, the payload, the response and the read-back. **Read the
   UIDs from that file, not from this README or from a report:** a fresh `up` starts from the published
   demo database again and every UID changes.
+- **Two snapshots are kept, and the tracked one moves with the last run.** `lafiya_metadata.json` holds the
+  most recent run — now the **2 Dec public run** (`play.im.dhis2.org`, data set `RbvU3HUmHc6`). The 1 Dec
+  public snapshot (data set `Jure4gMp6e7`) is superseded and lives in git history at commit `571aae5`; the
+  same-day local rehearsal is beside the tracked file as `lafiya_metadata_local_2026-12-02.json`
+  (`localhost:8081`, data set `ZyTGA6RqD8h`). Read `baseUrl` in whichever file you open before trusting a UID.
 
 What it creates, all prefixed `LAFIYA PROTOTYPE — ` so nothing can be mistaken for the country's real
 metadata: an age-group category (the form's five bands plus DHIS2's own default option), one data
@@ -124,7 +129,8 @@ Measured 2026-11-27 on this machine: the period was cleared first (55 values del
 would prove a real create — its first batch logged `imported=19 updated=0`, and later batches moved to
 `updated` as the running total replaced earlier cells. A second run of the same file logged
 `imported=0 updated=…` for every batch and created nothing. A separate recount straight from the sessions
-file — 300 sessions, 55 cells totalling 713 — matched the server cell for cell.
+file — 300 sessions, 55 cells totalling 713 — matched the server: 55 cells, total 713, 0 differing,
+0 missing, 0 extra, recorded in `.agent/T16-report.md`. The raw API response was not saved.
 
 ## Measured on this machine
 

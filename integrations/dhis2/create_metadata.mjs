@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Lafiya — create the missing family planning metadata in the LOCAL rehearsal DHIS2, then push one
-// aggregated month and read it back.
+// Lafiya - create the missing family planning metadata in a DHIS2 instance (the local rehearsal by
+// default, or a public demo when --allow-remote is passed), then push one aggregated month and read it back.
 //
 //   node integrations/dhis2/create_metadata.mjs
 //
@@ -292,8 +292,8 @@ async function ensureDataElement({ code, name, shortName, categoryComboId }) {
       shortName: SHORT_PREFIX + shortName,
       code,
       description:
-        "Lafiya prototype. Created by integrations/dhis2/create_metadata.mjs for a local rehearsal. " +
-        "Mirrors one field of the capture form. Not the country's real metadata.",
+        "Lafiya prototype. Created by integrations/dhis2/create_metadata.mjs for a prototype rehearsal " +
+        "(local, or a public demo). Mirrors one field of the capture form. Not the country's real metadata.",
       domainType: "AGGREGATE",
       valueType: "INTEGER_ZERO_OR_POSITIVE",
       aggregationType: "SUM",
@@ -618,10 +618,11 @@ async function main() {
   // ---- 7. the manifest: what was created, from which form value, on which server
   const manifest = {
     _README:
-      "Lafiya prototype metadata created in the LOCAL rehearsal DHIS2 by " +
-      "integrations/dhis2/create_metadata.mjs, plus the one import that was read back. Every UID " +
-      "here came from a running server. This is a rehearsal artefact: it is NOT the country's " +
-      "metadata, NOT production, and it holds synthetic counts only — never a per-session row.",
+      "Lafiya prototype metadata created by integrations/dhis2/create_metadata.mjs on the server " +
+      "named in the server block below (this run: " + server.baseUrl + "). It records the one import " +
+      "that was read back. Every UID here came from a running server. This is a prototype artefact: " +
+      "it is NOT the country's metadata, NOT production, and it holds synthetic counts only - never " +
+      "a per-session row.",
     generatedAt: new Date().toISOString(),
     server,
     form: {
@@ -644,8 +645,8 @@ async function main() {
         formValue: o.formValue, formLabel: o.formLabel }))
         .concat([{ id: DHIS2_DEFAULT_CATEGORY_OPTION, name: "default",
           note: "DHIS2's own default category option. Sent as a member of the age category; 2.39.1 kept " +
-            "it, 2.43.2 does not (the category holds the five age options only, verified 1 Dec 2026). " +
-            "Unused by the form and by push.mjs either way." }]),
+            "it, 2.43.2 does not (the category holds the five age options only - inferred from the five " +
+            "combinations, not read from the category). Unused by the form and by push.mjs either way." }]),
       dataElements: created.dataElements,
       dataSet: { ...dataSet, periodType: "Monthly", orgUnit: ORG_UNIT.id },
     },
