@@ -157,9 +157,9 @@ Not proven:
 - **A second phone, Safari or Firefox.** Safari has no background send.
 - **The demo's nightly reset.** Seen **once** — the objects made on 1 Dec were gone on 2 Dec — so treat it as
   likely, not certain. Nothing on that server lasts; the log and the saved read-backs are the record.
-- **The form's own settings.** Which questions it marks required, and what its Drive file is now called, are the
-  owner's report; they were not checked from here. The owner decided on 2 Dec that the free-text concerns box
-  may be required too — which makes the form **stricter** than the app, where a blank concern is allowed and
-  invited.
+- **The form's Drive file name.** The download still arrives as `Untitled form.csv`, so whether the file was
+  renamed is unconfirmed. What the form *asks* is no longer unproven: read from the live form on 3 Dec 2026, four
+  questions are required — age group, method discussed, decision, stockout — and the free-text concerns box is
+  **not**, so a blank concern still passes and the form behaves as the app does.
 - **The read-only dashboard for synthetic data.** Not built. It is a viewer and never a controller.
 
