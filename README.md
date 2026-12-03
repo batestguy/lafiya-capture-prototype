@@ -144,7 +144,10 @@ Proven, each with the date it was shown:
   `integrations/dhis2/lafiya_metadata.json`, also records a small November 2026 smoke import of 11 values
   totalling 45; those were not removed.
 - **A second capture tool (2 Dec 2026):** a Google Form holds the same five fields, and its own CSV export passes
-  the shared check — **100 of 100 values** over 20 synthetic responses, twice, from two separate downloads.
+  the shared check — **100 of 100 values** over 20 synthetic responses, from three separate downloads (1, 2 and
+  3 Dec 2026). Read from the live form on 3 Dec, four questions are required — age group, method discussed,
+  decision, stockout — and the free-text concerns box is **not**, so a blank concern still passes and the form
+  behaves as the app does. Its download now arrives named after the form.
 - **A CSPro folder (1 Dec 2026):** a dictionary that loads in CSPro 8.1.6, 20 records generated to its layout,
   and an export from CSPro's own Data Manager that re-checks field by field, 120 of 120.
 - **An Excel workbook (1 Dec 2026):** built with a real Power Query over the synthetic sessions; refresh proven
@@ -157,9 +160,9 @@ Not proven:
 - **A second phone, Safari or Firefox.** Safari has no background send.
 - **The demo's nightly reset.** Seen **once** — the objects made on 1 Dec were gone on 2 Dec — so treat it as
   likely, not certain. Nothing on that server lasts; the log and the saved read-backs are the record.
-- **The form's Drive file name.** The download still arrives as `Untitled form.csv`, so whether the file was
-  renamed is unconfirmed. What the form *asks* is no longer unproven: read from the live form on 3 Dec 2026, four
-  questions are required — age group, method discussed, decision, stockout — and the free-text concerns box is
-  **not**, so a blank concern still passes and the form behaves as the app does.
+- **What the form's editing screen shows.** The required marks were read from the form a volunteer sees, on
+  **3 Dec 2026** — four required, the concerns box not — and that is the view that decides what can be submitted.
+  The owner's own editing view was not read. The download's name is settled: since 3 Dec it arrives named after the
+  form, not `Untitled form`.
 - **The read-only dashboard for synthetic data.** Not built. It is a viewer and never a controller.
 
