@@ -21,6 +21,7 @@ to say what was shown and where, including where the evidence lives outside this
 - When the network returns, it tries to send saved entries that have not gone through. It marks an entry as sent only after the server confirms receipt.
 - Keeps **Send now** available for another try after a failed send. If the phone is offline, entries are not marked as sent.
 - Keeps unfinished form text as a draft after a reload. Drafts are not sent as session records.
+- Includes a separate local speech-to-text demo under `integrations/speech/demo/` (upload or record -> machine draft -> correction -> saved pair, for English and Hausa). It runs locally only, uses test recordings, and has no upload route yet; see that folder's README for usage and limits.
 
 ## What it does not do
 

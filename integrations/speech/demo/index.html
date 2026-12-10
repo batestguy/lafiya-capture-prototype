@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lafiya demo — record, draft, correct, store</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.45; }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  textarea, input, select { width: 100%; box-sizing: border-box; margin-top: .25rem; padding: .4rem; }
+  button { margin-top: .75rem; margin-right: .5rem; padding: .45rem .9rem; }
+  .warn { background: #fff3cd; border: 1px solid #d9a400; padding: .6rem .8rem; border-radius: .4rem; }
+  #status { white-space: pre-wrap; background: #f2f2f2; padding: .6rem; border-radius: .4rem; }
+  li { margin: .35rem 0; }
+</style>
+</head>
+<body>
+<h1>Lafiya demo: record &rarr; draft &rarr; correct &rarr; store pair</h1>
+<p>Local demo only (localhost). Test clips only — no real user audio until the
+consent gate (consent, retention, deletion route, who-may-listen) is written
+and agreed.</p>
+<p class="warn"><strong>Hausa draft warning:</strong> the Hausa draft is a draft
+to correct, <em>not</em> transcription truth. Best measured Hausa draft so far:
+BuzzASR at about 59.7% word errors — it fails the ≤20% mark. Expect to fix a
+lot. The English draft (generic whisper-large-v3) measured about 9.3% word
+errors on the aligned test clips. Both drafts are frozen models; this page
+does not run them.</p>
+
+<h2>1. Choose language and provide a recording</h2>
+<label for="language">Language</label>
+<select id="language">
+  <option value="en">English</option>
+  <option value="ha">Hausa</option>
+</select>
+
+<label for="file">Upload a 16&nbsp;kHz wav file</label>
+<input type="file" id="file" accept="audio/wav,.wav">
+
+<p>…or record in the browser (microphone path built, not agent-tested; the
+recording is converted locally to a 16&nbsp;kHz wav before upload — non-16&nbsp;kHz
+uploads are rejected, never silently resampled):</p>
+<button id="recStart" type="button">Start microphone recording</button>
+<button id="recStop" type="button" disabled>Stop and use recording</button>
+<button id="uploadBtn" type="button">Upload clip</button>
+
+<h2>2. Import the machine draft</h2>
+<p>The draft step is operator-run (no model runs on this laptop): run
+<code>draft_colab.py</code> from the command line, then paste its JSON output
+here, or paste any draft JSON of the form
+<code>{draft, model_id, revision, decoding, language}</code>.</p>
+<label for="draftJson">Draft JSON</label>
+<textarea id="draftJson" rows="4"></textarea>
+<button id="importBtn" type="button">Import draft</button>
+
+<h2>3. Correct the draft</h2>
+<label for="draftText">Draft (verbatim, editable copy below is the correction)</label>
+<textarea id="draftText" rows="4" readonly></textarea>
+<label for="correctedText">Your correction</label>
+<textarea id="correctedText" rows="4"></textarea>
+<button id="saveBtn" type="button">Save correction</button>
+
+<h2>Stored pairs (this machine only)</h2>
+<ul id="pairList"></ul>
+<button id="refreshBtn" type="button">Refresh list</button>
+
+<p id="status" role="status">Ready.</p>
+
+<script>
+"use strict";
+let pairId = null;
+let recordedBlob = null;
+const $ = id => document.getElementById(id);
+function say(msg) { $("status").textContent = msg; }
+
+async function api(path, opts) {
+  const r = await fetch(path, opts || {});
+  const text = await r.text();
+  let data; try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
+  if (!r.ok) throw new Error(data.error || ("HTTP " + r.status));
+  return data;
+}
+
+/* --- browser microphone: record, then convert to 16 kHz mono wav in-page --- */
+let mediaRecorder = null, chunks = [];
+$("recStart").onclick = async () => {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  chunks = [];
+  mediaRecorder = new MediaRecorder(stream);
+  mediaRecorder.ondataavailable = e => chunks.push(e.data);
+  mediaRecorder.onstop = () => {
+    stream.getTracks().forEach(t => t.stop());
+    recordedBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+    say("Recording captured. Converted upload will be 16 kHz wav. Press Upload clip.");
+  };
+  mediaRecorder.start();
+  $("recStart").disabled = true; $("recStop").disabled = false;
+  say("Recording…");
+};
+$("recStop").onclick = () => { mediaRecorder.stop(); $("recStart").disabled = false; $("recStop").disabled = true; };
+
+function encodeWav16k(audioBuffer) {
+  const len = audioBuffer.length;
+  const out = new ArrayBuffer(44 + len * 2);
+  const v = new DataView(out);
+  const wstr = (off, s) => { for (let i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); };
+  wstr(0, "RIFF"); v.setUint32(4, 36 + len * 2, true); wstr(8, "WAVE"); wstr(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 16000, true); v.setUint32(28, 16000 * 2, true);
+  v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+  wstr(36, "data"); v.setUint32(40, len * 2, true);
+  const chan = audioBuffer.getChannelData(0);
+  for (let i = 0; i < len; i++) {
+    const s = Math.max(-1, Math.min(1, chan[i]));
+    v.setInt16(44 + i * 2, s < 0 ? s * 32768 : s * 32767, true);
+  }
+  return new Blob([out], { type: "audio/wav" });
+}
+
+async function to16kWav(blob) {
+  const buf = await blob.arrayBuffer();
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const decoded = await ctx.decodeAudioData(buf);
+  const off = new OfflineAudioContext(1, Math.ceil(decoded.duration * 16000), 16000);
+  const src = off.createBufferSource(); src.buffer = decoded; src.connect(off.destination);
+  src.start();
+  const rendered = await off.startRendering();
+  await ctx.close();
+  return encodeWav16k(rendered);
+}
+
+$("uploadBtn").onclick = async () => {
+  try {
+    let blob = null, name = "clip.wav";
+    if ($("file").files.length) { blob = $("file").files[0]; name = blob.name; }
+    else if (recordedBlob) { blob = await to16kWav(recordedBlob); name = "microphone.wav"; }
+    else { say("Choose a wav file or record first."); return; }
+    if (name !== "microphone.wav") {
+      // file path: server checks the header itself and rejects non-16kHz
+    }
+    const buf = await blob.arrayBuffer();
+    const rec = await api("/api/pairs", { method: "POST",
+      headers: { "X-Language": $("language").value, "X-Filename": name,
+                 "Content-Type": "audio/wav" }, body: buf });
+    pairId = rec.pair_id;
+    $("draftText").value = ""; $("correctedText").value = ""; $("draftJson").value = "";
+    say("Uploaded. pair_id=" + pairId + " (" + rec.language + ", " + rec.source_clip_name + ").\nNow import a draft JSON.");
+    refresh();
+  } catch (e) { say("Upload failed: " + e.message); }
+};
+
+$("importBtn").onclick = async () => {
+  try {
+    if (!pairId) { say("Upload a clip first."); return; }
+    const draft = JSON.parse($("draftJson").value);
+    const rec = await api("/api/pairs/" + pairId + "/draft", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(draft) });
+    $("draftText").value = rec.draft;
+    $("correctedText").value = rec.draft;
+    say("Draft imported from " + rec.model_id + ". Correct the text, then Save correction.");
+    refresh();
+  } catch (e) { say("Import failed: " + e.message); }
+};
+
+$("saveBtn").onclick = async () => {
+  try {
+    if (!pairId) { say("Upload a clip first."); return; }
+    const rec = await api("/api/pairs/" + pairId + "/correction", { method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ corrected_text: $("correctedText").value, correction_source: "demo-test" }) });
+    say("Correction saved. Pair stored locally.\ndraft:     " + rec.draft + "\ncorrected: " + rec.corrected_text);
+    refresh();
+  } catch (e) { say("Save failed: " + e.message); }
+};
+
+async function refresh() {
+  try {
+    const data = await api("/api/pairs");
+    const ul = $("pairList"); ul.innerHTML = "";
+    for (const p of data.pairs) {
+      const li = document.createElement("li");
+      li.textContent = p.pair_id.slice(0, 8) + "… " + p.language + " " + p.source_clip_name +
+        " [" + p.status + "] model=" + (p.model_id || "none");
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "Delete";
+      b.onclick = async () => { await api("/api/pairs/" + p.pair_id, { method: "DELETE" }); refresh(); };
+      li.appendChild(document.createTextNode(" ")); li.appendChild(b);
+      ul.appendChild(li);
+    }
+    if (!data.pairs.length) ul.innerHTML = "<li>No pairs stored yet.</li>";
+  } catch (e) { say("List failed: " + e.message); }
+}
+$("refreshBtn").onclick = refresh;
+refresh();
+</script>
+</body>
+</html>

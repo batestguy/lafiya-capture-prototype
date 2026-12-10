@@ -1,0 +1,15 @@
+{
+ "draft": "Sune suke ɗaura gindin irin wadannan abobo Mubarau mu da wanda muka kama Za mai akshon akansa Daya dar Allah",
+ "model_id": "BuzzASR/hausa",
+ "revision": "92e36f9695caf3a2bd36059500042751c90418ea",
+ "decoding": {
+  "num_beams": 1,
+  "no_repeat_ngram_size": 3,
+  "repetition_penalty": 1.2,
+  "dtype": "float16",
+  "input_features_dtype": "float16",
+  "task": "transcribe"
+ },
+ "language": "ha",
+ "clip": "ha_00.wav"
+}

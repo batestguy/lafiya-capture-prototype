@@ -1,0 +1,13 @@
+{
+ "draft": "came to me and he said, my brother, he felt it as she was his own grandmother. Said, excuse me, sir, my grandmother is dead. And, uh,",
+ "model_id": "openai/whisper-large-v3",
+ "revision": "06f233fe06e710322aca913c1bc4249a0d71fce1",
+ "decoding": {
+  "language": "en",
+  "task": "transcribe",
+  "dtype": "float16",
+  "input_features_dtype": "float16"
+ },
+ "language": "en",
+ "clip": "en_00.wav"
+}
