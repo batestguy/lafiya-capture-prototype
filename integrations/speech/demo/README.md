@@ -162,6 +162,20 @@ headers) · `POST /api/pairs/<id>/draft` · `POST /api/pairs/<id>/correction` ·
 ## Mic recording — honesty note
 
 The browser microphone path (MediaRecorder → in-page conversion to 16 kHz
-wav → upload) is built but **not agent-tested** — no agent had a microphone
-or browser in this ticket. The file-upload path is what the automated test
-exercises.
+wav → upload) is built and **computer-checked with a fake microphone
+device** (T113): the happy path stores a genuine 16 kHz mono wav through
+the page's own code, a refused permission now shows a plain-words message
+instead of failing silently, and making a new recording clears any
+earlier-selected file so the recording — not the old file — is what gets
+uploaded. The automated test still exercises the file-upload path only;
+it never touches the microphone.
+
+**The real-phone test is still pending.** Until the owner runs
+`MIC-TEST.md` on a real Android phone, "the mic path works on a phone" is
+**not established** — the computer check used a synthetic fake-device
+tone, not speech, a real permission prompt, or speaker playback.
+Phone browsers offer the microphone only on secure pages (https, or
+localhost on the phone itself), which is why `MIC-TEST.md` forwards the
+laptop's localhost server to the phone by USB; the server still binds
+localhost only, and no real audio may be collected until the consent gate
+above is written and agreed.

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lafiya — front door: every piece, and how to reach it</title>
+<style>
+  :root {
+    --page: #fff7f0;
+    --surface: #ffffff;
+    --ink: #272727;
+    --muted: #5c4350;
+    --primary: #9c0348;
+    --primary-dark: #360119;
+    --line: #9a7f86;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--page);
+    color: var(--ink);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    overflow-wrap: break-word;
+  }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; }
+  header { margin-bottom: 1.25rem; }
+  h1 { color: var(--primary-dark); font-size: 1.7rem; line-height: 1.2; margin: 0 0 0.4rem; }
+  h2 { color: var(--primary-dark); font-size: 1.2rem; line-height: 1.3; margin: 0 0 0.5rem; }
+  p { margin: 0 0 0.65rem; }
+  section {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 1rem 1.15rem;
+    margin: 0 0 1rem;
+  }
+  a { color: var(--primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  a:hover { color: var(--primary-dark); }
+  a:focus-visible {
+    outline: 3px solid var(--primary-dark);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.92em;
+    overflow-wrap: anywhere;
+  }
+  pre {
+    background: var(--page);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 0.7rem 0.85rem;
+    margin: 0.5rem 0 0.75rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  pre code { overflow-wrap: anywhere; }
+  .who { color: var(--muted); margin: 0 0 0.65rem; }
+  footer {
+    border-top: 1px solid var(--line);
+    margin-top: 1.5rem;
+    padding-top: 0.9rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+  footer p { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Lafiya — front door</h1>
+    <p>One page that lists every piece of this project in plain words, with its
+    correct link or the steps to run it on this laptop. This page only links out.
+    It embeds nothing, and nothing has been moved.</p>
+  </header>
+
+  <section>
+    <h2>1. Phone capture app</h2>
+    <p class="who">Who it is for: community health workers filling the five-field
+    session form on a phone.</p>
+    <p>What it is: the phone form. It works offline after the first load, and
+    entries are saved on the phone first, so they stay there if the connection
+    drops. Open it on an Android phone, then use the browser menu to
+    <strong>Add to Home screen</strong>. It runs with no network once installed.</p>
+    <p><a href="https://lafiya-capture-prototype.lafiya-pwa.workers.dev">Open the live phone capture app</a></p>
+    <p>Honest note: its send endpoint is a placeholder that counts posts and stores
+    nothing, so the offline demo can finish. The aggregate pushes to a public
+    DHIS2 demo are separate one-day runs recorded in the project dashboard below —
+    the phone app itself does not push to a health system.</p>
+  </section>
+
+  <section>
+    <h2>2. Project dashboard</h2>
+    <p class="who">Who it is for: anyone who wants to see the project numbers.</p>
+    <p>What it is: a read-only page over synthetic data. It saves nothing and sends
+    nothing. Open this file in any browser; it needs no connection and no server.</p>
+    <p><a href="dashboard/lafiya-dashboard.html">Open the project dashboard file (dashboard/lafiya-dashboard.html)</a></p>
+    <p>To rebuild it after a source file changes, run this from the project folder:</p>
+    <pre><code>.venv\Scripts\python.exe dashboard\build_html.py</code></pre>
+  </section>
+
+  <section>
+    <h2>3. Language page</h2>
+    <p class="who">Who it is for: anyone checking how the sorting rules behave.
+    Local only — it is not deployed, and it cannot be opened from disk.</p>
+    <p>What it does: it sorts concern sentences into English and Pidgin categories
+    locally, and shows what the frozen rules decided. Nothing typed there is saved
+    or sent.</p>
+    <p>To run it on this laptop, run this from the project folder:</p>
+    <pre><code>.venv\Scripts\python.exe -m streamlit run classifier/streamlit_app.py --client.toolbarMode minimal --server.headless true</code></pre>
+    <p>Then open the address the program prints in your terminal.</p>
+  </section>
+
+  <section>
+    <h2>4. Recordings demo</h2>
+    <p class="who">Who it is for: showing the record, draft, correct, and store loop.
+    Local only, on this laptop.</p>
+    <p>What it is: a practice loop for recordings — a recording arrives, a machine
+    draft is made, a person corrects it, and the corrected pair is stored on this
+    laptop. The microphone path is built and computer-checked, but the real-phone
+    test is still pending.</p>
+    <p>To start it, run this from the project folder:</p>
+    <pre><code>.venv\Scripts\python.exe integrations\speech\demo\server.py</code></pre>
+    <p>Then open <code>http://127.0.0.1:8765</code> in your browser.</p>
+    <p>Honest notes: the local server started just above must be running before the
+    page does anything;
+    drafts are made by an operator running a tool on the free cloud notebook, not
+    by this laptop; corrected pairs are stored on this laptop only. Practice clips
+    only — no real worker audio until the consent rules (consent, how long recordings
+    are kept, how they are deleted, and who may listen) are written and agreed.</p>
+    <p>For the future route: workers will record and send their clips; the training
+    is done centrally by the owner from what is uploaded, not by the workers. That
+    upload-and-train route does not exist yet, and there is no recording in the
+    phone app today.</p>
+  </section>
+
+  <section>
+    <h2>5. Outside tools, as they are</h2>
+    <p class="who">Who it is for: anyone who wants the same fields captured in a second
+    tool, or the workbook. These are described and linked only — nothing has been
+    moved or embedded.</p>
+    <p><strong>Google Form.</strong> A second capture form holding the same fields,
+    with synthetic replies submitted by a script, not by a volunteer. It is not a
+    SurveyCTO export.</p>
+    <p><a href="https://forms.gle/M713JHb28URupTwWA">Open the Google Form (Lafiya — family planning counselling, synthetic test)</a></p>
+    <p><strong>CSPro side folder.</strong> A desktop folder kept as evidence of the
+    older tooling. Lafiya does not use CSPro.</p>
+    <p><a href="integrations/cspro/README.md">Open the CSPro side folder description (integrations/cspro/README.md)</a></p>
+    <p><strong>Excel workbook.</strong> A desktop file, built in desktop Excel with
+    Power Query over the synthetic sessions.</p>
+    <p><a href="reports/lafiya_weekly_summary.xlsx">Open the Excel workbook file (reports/lafiya_weekly_summary.xlsx)</a></p>
+  </section>
+
+  <footer>
+    <p>Practice and synthetic data only. Do not enter real client records or real worker audio
+    in any of these pieces.</p>
+    <p>Rebuild and open instructions: the dashboard is rebuilt with the command in
+    section 2 above; the language page and the recordings demo are started with the
+    commands in sections 3 and 4 above, on this laptop.</p>
+    <p>The dashboard is rebuilt from raw files by its generator script. There is a
+    pointer to how that works: <a href="dashboard/README.md">read the dashboard
+    rebuild instructions (dashboard/README.md)</a>.</p>
+  </footer>
+</main>
+</body>
+</html>

@@ -83,20 +83,34 @@ async function api(path, opts) {
 /* --- browser microphone: record, then convert to 16 kHz mono wav in-page --- */
 let mediaRecorder = null, chunks = [];
 $("recStart").onclick = async () => {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  chunks = [];
-  mediaRecorder = new MediaRecorder(stream);
-  mediaRecorder.ondataavailable = e => chunks.push(e.data);
-  mediaRecorder.onstop = () => {
-    stream.getTracks().forEach(t => t.stop());
-    recordedBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
-    say("Recording captured. Converted upload will be 16 kHz wav. Press Upload clip.");
-  };
-  mediaRecorder.start();
-  $("recStart").disabled = true; $("recStop").disabled = false;
-  say("Recording…");
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      say("Microphone recording is not available on this page address. Browsers only allow the microphone on a secure page (https, or localhost on the device itself); a plain http network address on a phone will not work. See MIC-TEST.md for the phone setup.");
+      return;
+    }
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    chunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => chunks.push(e.data);
+    mediaRecorder.onerror = e => say("Recording failed: " + (e.error ? e.error.message : "unknown recorder error"));
+    mediaRecorder.onstop = () => {
+      stream.getTracks().forEach(t => t.stop());
+      recordedBlob = new Blob(chunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      $("file").value = "";  // the new mic recording is the clip now; an old file must not silently win
+      say("Recording captured. Converted upload will be 16 kHz wav. Press Upload clip.");
+    };
+    mediaRecorder.start();
+    $("recStart").disabled = true; $("recStop").disabled = false;
+    say("Recording…");
+  } catch (e) {
+    // Permission denied, no microphone, or a blocked device: say so instead of failing silently.
+    say("Microphone could not start (" + (e.name || "error") + (e.message ? ": " + e.message : "") + "). Allow microphone permission for this page in the browser settings, then try again.");
+  }
 };
-$("recStop").onclick = () => { mediaRecorder.stop(); $("recStart").disabled = false; $("recStop").disabled = true; };
+$("recStop").onclick = () => {
+  if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+  $("recStart").disabled = false; $("recStop").disabled = true;
+};
 
 function encodeWav16k(audioBuffer) {
   const len = audioBuffer.length;
@@ -142,6 +156,7 @@ $("uploadBtn").onclick = async () => {
       headers: { "X-Language": $("language").value, "X-Filename": name,
                  "Content-Type": "audio/wav" }, body: buf });
     pairId = rec.pair_id;
+    recordedBlob = null;  // consumed: a later Upload must not silently re-send this recording
     $("draftText").value = ""; $("correctedText").value = ""; $("draftJson").value = "";
     say("Uploaded. pair_id=" + pairId + " (" + rec.language + ", " + rec.source_clip_name + ").\nNow import a draft JSON.");
     refresh();

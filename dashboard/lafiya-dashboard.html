@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lafiya — project dashboard (synthetic data, read-only)</title>
+<style>
+:root{--page:#fff7f0;--surface:#ffffff;--ink:#272727;--muted:#595959;
+--primary:#9c0348;--primary-dark:#360119;--line:#9a7f86;--teal:#115659}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+main{max-width:56rem;margin:0 auto;padding:1rem}
+.band{background:linear-gradient(90deg,var(--primary-dark) 0%,var(--primary) 55%,var(--teal) 100%);
+border-radius:10px;padding:1.1rem 1.25rem;color:#ffffff;margin-bottom:1rem}
+.band h1{margin:0 0 .3rem;font-size:1.5rem;line-height:1.25;color:#ffffff}
+.band p{margin:0;color:#ffffff}
+[role="tablist"]{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem;padding:0}
+[role="tab"]{appearance:none;border:2px solid var(--primary-dark);background:var(--surface);
+color:var(--primary-dark);border-radius:8px;padding:.55rem .8rem;font-size:1rem;
+font-weight:600;cursor:pointer}
+[role="tab"][aria-selected="true"]{background:var(--primary);color:#ffffff}
+[role="tab"]:focus-visible,[role="tabpanel"]:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--primary);
+border-radius:10px;padding:1rem 1.15rem;margin-bottom:1rem}
+.panel h2{margin-top:0;color:var(--primary-dark);font-size:1.3rem}
+.panel h3{color:var(--primary-dark);font-size:1.05rem;margin:1.2rem 0 .4rem}
+[hidden]{display:none !important}
+.chart{width:100%;height:auto;display:block;background:#ffffff}
+.svgtext{font-size:13px;fill:#272727}
+.tablewrap{overflow-x:auto;margin:.6rem 0 1rem}
+table{border-collapse:collapse;min-width:20rem;width:100%}
+caption{text-align:left;font-weight:600;padding:.4rem 0;color:var(--primary-dark)}
+th,td{border:1px solid var(--line);padding:.35rem .55rem;text-align:left;vertical-align:top}
+th{background:#f7e8ee;color:#360119}
+.note{color:#444444;font-size:.95rem}
+.key{font-size:1.05rem}
+footer{border-top:1px solid var(--line);margin-top:1.6rem;padding-top:.8rem;color:#444444;font-size:.9rem}
+code{background:#f7e8ee;padding:.05rem .3rem;border-radius:4px;overflow-wrap:anywhere}
+@media (max-width:36rem){
+ main{padding:.6rem}
+ [role="tab"]{flex:1 1 46%;font-size:.95rem}
+ .panel{padding:.8rem}
+}
+@media print{
+ [role="tablist"]{display:none}
+ .panel{display:block !important;break-inside:avoid;border-color:#272727}
+ body{background:#ffffff}
+ main{max-width:none}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="band">
+<h1>Lafiya — project dashboard</h1>
+<p>Read-only page over synthetic data. Not the phone app (the PWA is the
+product). Nothing here is saved or sent, and this page cannot push to DHIS2.
+Numbers are baked in at build time: they describe the committed files listed
+under Sources, not live data. This is a single self-contained file: it opens
+offline from disk, makes no external requests, and prints as-is.</p>
+</header>
+<div role="tablist" aria-label="Dashboard views"><button type="button" role="tab" id="tab-sessions" aria-controls="view-sessions" aria-selected="true" tabindex="0">Sessions over time</button><button type="button" role="tab" id="tab-methods" aria-controls="view-methods" aria-selected="false" tabindex="-1">Method mix</button><button type="button" role="tab" id="tab-concerns" aria-controls="view-concerns" aria-selected="false" tabindex="-1">Concern categories</button><button type="button" role="tab" id="tab-push" aria-controls="view-push" aria-selected="false" tabindex="-1">DHIS2 push status</button><button type="button" role="tab" id="tab-coverage" aria-controls="view-coverage" aria-selected="false" tabindex="-1">Coverage / completeness</button><button type="button" role="tab" id="tab-measurement" aria-controls="view-measurement" aria-selected="false" tabindex="-1">Measurement</button></div>
+<section class="panel" role="tabpanel" id="view-sessions" aria-labelledby="tab-sessions" tabindex="0">
+<h2>Sessions over time</h2>
+<p class="key">300 synthetic sessions in total, computed from <code>data/synthetic/sessions.csv</code> at build time, dated 2026-10-01 to 2026-10-31.</p>
+<h3>Daily session counts</h3>
+<svg class="chart" viewBox="0 0 720 260" role="img" aria-label="Daily synthetic sessions: 31 bars, peak 10 sessions. The same numbers are in the table below."><title>Daily synthetic sessions</title><line x1="44" y1="226" x2="708" y2="226" stroke="#272727" stroke-width="1"/><text x="38" y="28" text-anchor="end" class="svgtext">10</text><text x="38" y="226" text-anchor="end" class="svgtext">0</text><rect x="47.0" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-01: 10 sessions</title></rect><rect x="68.4" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-02: 10 sessions</title></rect><rect x="89.8" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-03: 10 sessions</title></rect><rect x="111.3" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-04: 9 sessions</title></rect><rect x="132.7" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-05: 10 sessions</title></rect><rect x="154.1" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-06: 10 sessions</title></rect><rect x="175.5" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-07: 9 sessions</title></rect><rect x="196.9" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-08: 10 sessions</title></rect><rect x="218.4" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-09: 10 sessions</title></rect><rect x="239.8" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-10: 9 sessions</title></rect><rect x="261.2" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-11: 10 sessions</title></rect><rect x="282.6" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-12: 10 sessions</title></rect><rect x="304.0" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-13: 9 sessions</title></rect><rect x="325.5" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-14: 10 sessions</title></rect><rect x="346.9" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-15: 10 sessions</title></rect><rect x="368.3" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-16: 9 sessions</title></rect><rect x="389.7" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-17: 10 sessions</title></rect><rect x="411.1" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-18: 10 sessions</title></rect><rect x="432.5" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-19: 9 sessions</title></rect><rect x="454.0" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-20: 10 sessions</title></rect><rect x="475.4" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-21: 10 sessions</title></rect><rect x="496.8" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-22: 9 sessions</title></rect><rect x="518.2" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-23: 10 sessions</title></rect><rect x="539.6" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-24: 10 sessions</title></rect><rect x="561.1" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-25: 9 sessions</title></rect><rect x="582.5" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-26: 10 sessions</title></rect><rect x="603.9" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-27: 10 sessions</title></rect><rect x="625.3" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-28: 9 sessions</title></rect><rect x="646.7" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-29: 10 sessions</title></rect><rect x="668.2" y="18.0" width="15.4" height="208.0" fill="#9c0348"><title>2026-10-30: 10 sessions</title></rect><rect x="689.6" y="38.8" width="15.4" height="187.2" fill="#9c0348"><title>2026-10-31: 9 sessions</title></rect><text x="44.0" y="250" text-anchor="start" class="svgtext">2026-10-01</text><text x="376.0" y="250" text-anchor="middle" class="svgtext">2026-10-16</text><text x="708.0" y="250" text-anchor="end" class="svgtext">2026-10-31</text></svg>
+<div class="tablewrap"><table><caption>Daily session counts as numbers</caption><thead><tr><th scope="col">Date</th><th scope="col">Sessions</th></tr></thead><tbody><tr><td>2026-10-01</td><td>10</td></tr><tr><td>2026-10-02</td><td>10</td></tr><tr><td>2026-10-03</td><td>10</td></tr><tr><td>2026-10-04</td><td>9</td></tr><tr><td>2026-10-05</td><td>10</td></tr><tr><td>2026-10-06</td><td>10</td></tr><tr><td>2026-10-07</td><td>9</td></tr><tr><td>2026-10-08</td><td>10</td></tr><tr><td>2026-10-09</td><td>10</td></tr><tr><td>2026-10-10</td><td>9</td></tr><tr><td>2026-10-11</td><td>10</td></tr><tr><td>2026-10-12</td><td>10</td></tr><tr><td>2026-10-13</td><td>9</td></tr><tr><td>2026-10-14</td><td>10</td></tr><tr><td>2026-10-15</td><td>10</td></tr><tr><td>2026-10-16</td><td>9</td></tr><tr><td>2026-10-17</td><td>10</td></tr><tr><td>2026-10-18</td><td>10</td></tr><tr><td>2026-10-19</td><td>9</td></tr><tr><td>2026-10-20</td><td>10</td></tr><tr><td>2026-10-21</td><td>10</td></tr><tr><td>2026-10-22</td><td>9</td></tr><tr><td>2026-10-23</td><td>10</td></tr><tr><td>2026-10-24</td><td>10</td></tr><tr><td>2026-10-25</td><td>9</td></tr><tr><td>2026-10-26</td><td>10</td></tr><tr><td>2026-10-27</td><td>10</td></tr><tr><td>2026-10-28</td><td>9</td></tr><tr><td>2026-10-29</td><td>10</td></tr><tr><td>2026-10-30</td><td>10</td></tr><tr><td>2026-10-31</td><td>9</td></tr></tbody></table></div>
+<h3>Sessions by decision</h3>
+<div class="tablewrap"><table><caption>Sessions by decision as numbers</caption><thead><tr><th scope="col">Decision</th><th scope="col">Sessions</th><th scope="col">Share</th></tr></thead><tbody><tr><td>continuing</td><td>96</td><td>32.0%</td></tr><tr><td>stopped</td><td>76</td><td>25.3%</td></tr><tr><td>new-user</td><td>66</td><td>22.0%</td></tr><tr><td>switched</td><td>62</td><td>20.7%</td></tr></tbody></table></div>
+<h3>Sessions by age group</h3>
+<div class="tablewrap"><table><caption>Sessions by age group as numbers</caption><thead><tr><th scope="col">Age group</th><th scope="col">Sessions</th><th scope="col">Share</th></tr></thead><tbody><tr><td>20-24</td><td>66</td><td>22.0%</td></tr><tr><td>15-19</td><td>62</td><td>20.7%</td></tr><tr><td>30-34</td><td>59</td><td>19.7%</td></tr><tr><td>25-29</td><td>58</td><td>19.3%</td></tr><tr><td>35-49</td><td>55</td><td>18.3%</td></tr></tbody></table></div>
+<p class="note">There is no breakdown by community: the synthetic session file has no community field, so none is invented here.</p>
+</section>
+<section class="panel" role="tabpanel" id="view-methods" aria-labelledby="tab-methods" tabindex="0" hidden>
+<h2>Method mix</h2>
+<p class="key">Methods discussed (6 methods, 300 sessions). Most discussed: iud with 57 sessions.</p>
+<svg class="chart" viewBox="0 0 720 192" role="img" aria-label="Method mix. Most discussed is iud with 57 sessions. The same numbers are in the table below."><title>Method mix</title><text x="292" y="25" text-anchor="end" class="svgtext">iud</text><rect x="300" y="10" width="330.0" height="18" fill="#115659"><title>iud: 57</title></rect><text x="636.0" y="25" class="svgtext">57</text><text x="292" y="55" text-anchor="end" class="svgtext">injectable</text><rect x="300" y="40" width="306.8" height="18" fill="#115659"><title>injectable: 53</title></rect><text x="612.8" y="55" class="svgtext">53</text><text x="292" y="85" text-anchor="end" class="svgtext">male-condom</text><rect x="300" y="70" width="306.8" height="18" fill="#115659"><title>male-condom: 53</title></rect><text x="612.8" y="85" class="svgtext">53</text><text x="292" y="115" text-anchor="end" class="svgtext">emergency-contraception</text><rect x="300" y="100" width="283.7" height="18" fill="#115659"><title>emergency-contraception: 49</title></rect><text x="589.7" y="115" class="svgtext">49</text><text x="292" y="145" text-anchor="end" class="svgtext">implant</text><rect x="300" y="130" width="260.5" height="18" fill="#115659"><title>implant: 45</title></rect><text x="566.5" y="145" class="svgtext">45</text><text x="292" y="175" text-anchor="end" class="svgtext">oral-pill</text><rect x="300" y="160" width="248.9" height="18" fill="#115659"><title>oral-pill: 43</title></rect><text x="554.9" y="175" class="svgtext">43</text></svg>
+<div class="tablewrap"><table><caption>Method counts and shares as numbers</caption><thead><tr><th scope="col">Method discussed</th><th scope="col">Sessions</th><th scope="col">Share</th></tr></thead><tbody><tr><td>iud</td><td>57</td><td>19.0%</td></tr><tr><td>injectable</td><td>53</td><td>17.7%</td></tr><tr><td>male-condom</td><td>53</td><td>17.7%</td></tr><tr><td>emergency-contraception</td><td>49</td><td>16.3%</td></tr><tr><td>implant</td><td>45</td><td>15.0%</td></tr><tr><td>oral-pill</td><td>43</td><td>14.3%</td></tr></tbody></table></div>
+</section>
+<section class="panel" role="tabpanel" id="view-concerns" aria-labelledby="tab-concerns" tabindex="0" hidden>
+<h2>Concern categories</h2>
+<p>The frozen rules (<code>classifier.rules.decide</code>) ran over every non-blank <code>concerns_text</code> in the session file at build time: 218 non-blank, 82 blank. A row the rules did not categorise is shown as unclassified, never given a guessed category.</p>
+<div class="tablewrap"><table><caption>Concern-sorting outcomes as numbers</caption><thead><tr><th scope="col">Outcome</th><th scope="col">Rows</th><th scope="col">Share</th></tr></thead><tbody><tr><td>Categorised — Infertility and childbearing (infertility)</td><td>0</td><td>0.0%</td></tr><tr><td>Categorised — Side effects (side_effects)</td><td>0</td><td>0.0%</td></tr><tr><td>Categorised — Husband and permission (husband)</td><td>0</td><td>0.0%</td></tr><tr><td>Categorised — Religion and faith (religion)</td><td>0</td><td>0.0%</td></tr><tr><td>Categorised — Cost and transport (cost)</td><td>0</td><td>0.0%</td></tr><tr><td>Categorised — Not knowing the method (unfamiliarity)</td><td>0</td><td>0.0%</td></tr><tr><td>Sent to a person (manual review)</td><td>0</td><td>0.0%</td></tr><tr><td>Unclassified — no category phrase matched</td><td>85</td><td>28.3%</td></tr><tr><td>Unclassified — no language marker matched</td><td>133</td><td>44.3%</td></tr><tr><td>Blank concern text (not sent to the rules)</td><td>82</td><td>27.3%</td></tr></tbody></table></div>
+<p class="note">These 300 rows are the classifier applied to synthetic session text at build time. Classifier limits (from HANDOFF): its published test set is synthetic and model-written, no speaker has reviewed those sentences, and the rules were tuned on the development set, so the published score may be optimistic. Categorised in this file: 0 of 218 non-blank concerns.</p>
+</section>
+<section class="panel" role="tabpanel" id="view-push" aria-labelledby="tab-push" tabindex="0" hidden>
+<h2>DHIS2 push status</h2>
+<p class="key">Push lines in <code>logs/dhis2_push.log</code>: <strong>150</strong></p>
+<p>HTTP 2xx overall: <strong>150 of 150 (100.0%)</strong></p>
+<p>Last 30 push lines (run: 2026-12-02T08:02:52.287Z): <strong>30 of 30 HTTP 2xx (100.0%)</strong></p>
+<div class="tablewrap"><table><caption>Push counts by HTTP code as numbers</caption><thead><tr><th scope="col">HTTP code</th><th scope="col">Pushes</th></tr></thead><tbody><tr><td>200</td><td>150</td></tr></tbody></table></div>
+<h3>Pushes by run</h3>
+<div class="tablewrap"><table><caption>Push counts by run as numbers</caption><thead><tr><th scope="col">Run (start time)</th><th scope="col">Push lines</th><th scope="col">HTTP 2xx</th></tr></thead><tbody><tr><td>2026-11-27T07:18:40.483Z</td><td>30</td><td>30</td></tr><tr><td>2026-11-27T07:19:10.427Z</td><td>30</td><td>30</td></tr><tr><td>2026-12-01T01:58:27.076Z</td><td>30</td><td>30</td></tr><tr><td>2026-12-02T04:47:52.877Z</td><td>30</td><td>30</td></tr><tr><td>2026-12-02T08:02:52.287Z</td><td>30</td><td>30</td></tr></tbody></table></div>
+<p class="note">Counts only. This page has no way to push, and nothing here is sent.</p>
+</section>
+<section class="panel" role="tabpanel" id="view-coverage" aria-labelledby="tab-coverage" tabindex="0" hidden>
+<h2>Coverage / completeness</h2>
+<p>For each ISO week: the share of rows where each of the five capture fields is non-blank, plus the stockout rate that week.</p>
+<div class="tablewrap"><table><caption>Weekly completeness and stockout rate as numbers</caption><thead><tr><th scope="col">ISO week</th><th scope="col">Rows</th><th scope="col">client_age_group</th><th scope="col">method_discussed</th><th scope="col">concerns_text</th><th scope="col">decision</th><th scope="col">stockout_indicator</th><th scope="col">Stockout rate</th></tr></thead><tbody><tr><td>2026-W40</td><td>39</td><td>100.0%</td><td>100.0%</td><td>71.8%</td><td>100.0%</td><td>100.0%</td><td>25.6%</td></tr><tr><td>2026-W41</td><td>68</td><td>100.0%</td><td>100.0%</td><td>70.6%</td><td>100.0%</td><td>100.0%</td><td>42.6%</td></tr><tr><td>2026-W42</td><td>68</td><td>100.0%</td><td>100.0%</td><td>76.5%</td><td>100.0%</td><td>100.0%</td><td>44.1%</td></tr><tr><td>2026-W43</td><td>67</td><td>100.0%</td><td>100.0%</td><td>73.1%</td><td>100.0%</td><td>100.0%</td><td>32.8%</td></tr><tr><td>2026-W44</td><td>58</td><td>100.0%</td><td>100.0%</td><td>70.7%</td><td>100.0%</td><td>100.0%</td><td>37.9%</td></tr></tbody></table></div>
+<p class="note">Grouped per week only, because the synthetic session file has no community field to group by.</p>
+</section>
+<section class="panel" role="tabpanel" id="view-measurement" aria-labelledby="tab-measurement" tabindex="0" hidden>
+<h2>Measurement</h2>
+<p>The measurement study (Stage 6b) is complete. Every number below was recomputed by this script from <code>measurement/results/*.csv</code> at build time, except the two posterior predictive p-values, whose source is stated with them. Source for the two p-values only: the printed output of measurement/fit_models.R, as recorded in DECISIONS.md (ADR 33). They are not in any results CSV and were not recomputed by this script. Every other number on this page was recomputed from the files listed under Sources.</p>
+<h3>Check 1: does the pooled interval contain the planted truth?</h3>
+<p>Model 1 pooled estimate of the adoption share: median <strong>0.5251</strong>, mean 0.5251, 95% interval [0.4802, 0.5690]. The planted truth is 0.55. The interval contains it: <strong>yes</strong>.</p>
+<h3>The direct question overstates</h3>
+<p>Asking directly gave a yes-share of 0.7450 (standard error 0.0097), against the planted truth of 0.55: an overstatement of <strong>19.5 points</strong> on this draw. The crosswise raw estimate was 0.5250 (standard error 0.0224).</p>
+<h3>Convergence, in plain words</h3>
+<p>The model fitting settled down cleanly: the largest convergence warning score (R-hat) over all 45 reported parameters is 1.0044, which is below the 1.01 limit: <strong>yes</strong>. Divergences (failed sampling steps): Model 1: 0; Model 2: 0. The least steady main parameter still has an effective sample of about 1146 draws.</p>
+<h3>Model 2 weakness, stated plainly</h3>
+<p><strong>15 of 20 community intervals contain the true community rate</strong> (misses: communities 3, 6, 7, 16, 18). Shrinking each community toward the middle hurt on this draw: the community model's typical error was 0.0966, worse than the plain raw estimate's 0.0679. Its spread parameter (tau) median was 0.2164, against a planted generating spread of 0.5. Partial pooling did not recover the community rates well here; that is a finding of this draw, not a failed check.</p>
+<h3>Posterior predictive check</h3>
+<p>p-values from the fitting run: Model 1: 0.5065; Model 2: 0.5115. Both sit near one half, and the observed total fell inside both predictive intervals. <span class="note">Source for the two p-values only: the printed output of measurement/fit_models.R, as recorded in DECISIONS.md (ADR 33). They are not in any results CSV and were not recomputed by this script. Every other number on this page was recomputed from the files listed under Sources.</span></p>
+<h3>Community estimates (Model 2)</h3>
+<p>Per-community rates are shown as a table only: the values are too close together (all near one half) for bars to show honestly.</p>
+<div class="tablewrap"><table><caption>Model 2 community estimates as numbers</caption><thead><tr><th scope="col">Community</th><th scope="col">True rate</th><th scope="col">Raw estimate</th><th scope="col">Posterior median</th><th scope="col">95% interval</th><th scope="col">Contains truth?</th></tr></thead><tbody><tr><td>1</td><td>0.3661</td><td>0.4200</td><td>0.5052</td><td>[0.3652, 0.6037]</td><td>Yes</td></tr><tr><td>2</td><td>0.5817</td><td>0.6400</td><td>0.5452</td><td>[0.4537, 0.6819]</td><td>Yes</td></tr><tr><td>3</td><td>0.3136</td><td>0.3400</td><td>0.4905</td><td>[0.3271, 0.5759]</td><td>No</td></tr><tr><td>4</td><td>0.4865</td><td>0.4600</td><td>0.5146</td><td>[0.3871, 0.6113]</td><td>Yes</td></tr><tr><td>5</td><td>0.5774</td><td>0.5600</td><td>0.5317</td><td>[0.4290, 0.6551]</td><td>Yes</td></tr><tr><td>6</td><td>0.7023</td><td>0.6600</td><td>0.5503</td><td>[0.4598, 0.6887]</td><td>No</td></tr><tr><td>7</td><td>0.6670</td><td>0.5000</td><td>0.5203</td><td>[0.4090, 0.6249]</td><td>No</td></tr><tr><td>8</td><td>0.6334</td><td>0.6800</td><td>0.5529</td><td>[0.4688, 0.6997]</td><td>Yes</td></tr><tr><td>9</td><td>0.5880</td><td>0.5400</td><td>0.5283</td><td>[0.4173, 0.6474]</td><td>Yes</td></tr><tr><td>10</td><td>0.5185</td><td>0.5200</td><td>0.5237</td><td>[0.4189, 0.6322]</td><td>Yes</td></tr><tr><td>11</td><td>0.5739</td><td>0.4600</td><td>0.5139</td><td>[0.3876, 0.6089]</td><td>Yes</td></tr><tr><td>12</td><td>0.5890</td><td>0.5200</td><td>0.5238</td><td>[0.4169, 0.6381]</td><td>Yes</td></tr><tr><td>13</td><td>0.4695</td><td>0.5400</td><td>0.5288</td><td>[0.4257, 0.6454]</td><td>Yes</td></tr><tr><td>14</td><td>0.5065</td><td>0.5600</td><td>0.5312</td><td>[0.4322, 0.6470]</td><td>Yes</td></tr><tr><td>15</td><td>0.3870</td><td>0.4400</td><td>0.5101</td><td>[0.3816, 0.6039]</td><td>Yes</td></tr><tr><td>16</td><td>0.7728</td><td>0.5200</td><td>0.5242</td><td>[0.4035, 0.6338]</td><td>No</td></tr><tr><td>17</td><td>0.3129</td><td>0.2600</td><td>0.4730</td><td>[0.2967, 0.5673]</td><td>Yes</td></tr><tr><td>18</td><td>0.6856</td><td>0.5800</td><td>0.5362</td><td>[0.4314, 0.6594]</td><td>No</td></tr><tr><td>19</td><td>0.6943</td><td>0.7600</td><td>0.5693</td><td>[0.4801, 0.7394]</td><td>Yes</td></tr><tr><td>20</td><td>0.5741</td><td>0.5400</td><td>0.5289</td><td>[0.4233, 0.6417]</td><td>Yes</td></tr></tbody></table></div>
+<p class="note">Limits: the study data are synthetic and the truth is planted by the authors, so this shows how the methods behave under a known truth, not real clients. The assumed bias mechanism was calibrated to +20 points, not measured in real people.</p>
+</section>
+<footer>
+<p><strong>Synthetic data only.</strong> Sources recomputed at build time:
+<code>data/synthetic/sessions.csv</code>, <code>logs/dhis2_push.log</code>,
+<code>classifier/rules.py</code> (run over the session concerns),
+<code>measurement/results/model1_pooled_summary.csv</code>,
+<code>measurement/results/raw_recovery.csv</code>,
+<code>measurement/results/diagnostics.csv</code>,
+<code>measurement/results/model2_hyper_summary.csv</code> and
+<code>measurement/results/model2_community_summary.csv</code>.
+The two posterior predictive p-values are the one exception, sourced where
+they appear. There is no breakdown by community: the session file has no
+community field, so none is invented.</p>
+<p>To rebuild this page after the source files change, run from the
+repository root: <code>.venv\Scripts\python.exe dashboard\build_html.py</code>
+then open <code>dashboard/lafiya-dashboard.html</code>. Until it is rebuilt,
+figures here are the values baked in at the last build.</p>
+<p>Keyboard: Tab to the view buttons, then Left/Right arrows (or Home/End)
+to move between views. Every chart is followed by a table with the same
+numbers.</p>
+</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var tabs=Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+var panels=tabs.map(function(t){return document.getElementById(t.getAttribute("aria-controls"));});
+function activate(i,focus){
+ tabs.forEach(function(t,j){
+  var on=(i===j);
+  t.setAttribute("aria-selected",on?"true":"false");
+  t.tabIndex=on?0:-1;
+  if(panels[j]){panels[j].hidden=!on;}
+ });
+ if(focus){tabs[i].focus();}
+}
+tabs.forEach(function(t,i){
+ t.addEventListener("click",function(){activate(i,false);});
+ t.addEventListener("keydown",function(ev){
+  var k=ev.key,n=tabs.length,j=i;
+  if(k==="ArrowRight"){j=(i+1)%n;}
+  else if(k==="ArrowLeft"){j=(i-1+n)%n;}
+  else if(k==="Home"){j=0;}
+  else if(k==="End"){j=n-1;}
+  else{return;}
+  ev.preventDefault();activate(j,true);
+ });
+});
+activate(0,false);
+})();
+</script>
+</body>
+</html>
